@@ -1,0 +1,90 @@
+{
+  "name": "ofpx",
+  "productName": "OFPX",
+  "description": "Interactive SimBrief OFP Decoder & Enroute Companion for MSFS 2024 and X-Plane 12",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "overrides": {
+    "semver": "^7.8.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ritiiqmsfs/OFPX.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:5174 && electron .\"",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
+    "dist:win:publish": "npm run build && electron-builder --win nsis --publish always"
+  },
+  "build": {
+    "appId": "com.ofpx.flightdeck",
+    "productName": "OFPX",
+    "copyright": "Copyright © 2026 OFPX",
+    "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ritiiqmsfs",
+        "repo": "OFPX",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "OFPX",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^9.2.1",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.8.1",
+    "oxlint": "^1.60.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "wait-on": "^9.0.4"
+  }
+}
