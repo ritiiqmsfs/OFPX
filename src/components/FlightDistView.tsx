@@ -103,7 +103,7 @@ export function FlightDistView({ ofp, mode }: FlightDistViewProps) {
                   fill="var(--accent)"
                   fontSize="11"
                   fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="var(--font-sans)"
                 >
                   FL{ofp.initFl} · {d.flightPlanNm.toLocaleString()} NM · ETE{' '}
                   {formatHhmm(ofp.fuel.tripMin)}

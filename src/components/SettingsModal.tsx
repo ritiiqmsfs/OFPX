@@ -39,7 +39,7 @@ export function SettingsModal({
           <div>
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Settings</h2>
             <div className="k-note" style={{ marginTop: 3 }}>
-              OFPX v{updater?.currentVersion || '1.0.1'} · Interactive SimBrief OFP Decoder &amp; Enroute Companion
+              OFPX v{updater?.currentVersion || '1.0.2'} · Interactive SimBrief OFP Decoder &amp; Enroute Companion
             </div>
           </div>
           <button type="button" className="topbar-icon-btn" onClick={onClose} aria-label="Close">

@@ -256,7 +256,7 @@ export default function App() {
               onClick={() => setActiveTab('flight')}
               title="OFPX — Interactive SimBrief OFP Decoder"
             >
-              <img src="/icon.png" alt="OFPX" width={34} height={34} style={{ display: 'block' }} />
+              <img src="./icon.png" alt="OFPX" width={34} height={34} style={{ display: 'block' }} />
             </button>
 
             <button

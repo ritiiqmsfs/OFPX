@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OFPX v1.0.0 — Sharp Aerospace Desktop UI
-   Unified Typography: Inter (UI) + JetBrains Mono (Cockpit / Raw Data only)
+   OFPX v1.0.2 — Sharp Aerospace Desktop UI
+   Unified Typography: Inter (UI & Tabular Data) + Noto Sans Mono (Raw OFP/ATC Teletype only)
    ========================================================================== */
 
 :root,
@@ -66,7 +66,7 @@
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fs-xs: 11px;
   --fs-sm: 12.5px;
   --fs-base: 13.5px;
@@ -106,9 +106,12 @@ textarea {
   font-family: inherit;
 }
 
+/* Crisp tabular Inter digits for all KPI values, tables, navlogs & readouts */
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv02' 1, 'cv03' 1, 'cv04' 1, 'cv11' 1;
+  letter-spacing: 0.01em;
 }
 
 ::-webkit-scrollbar {
@@ -414,11 +417,12 @@ textarea {
 }
 
 .subnav-step-num {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-3);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .subnav-tab.active .subnav-step-num {
@@ -1138,7 +1142,8 @@ textarea {
 }
 
 .phase-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 700;
   padding: 1px 5px;
@@ -1362,6 +1367,8 @@ textarea {
   display: flex;
   gap: 12px;
   padding: 1px 14px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   line-height: 1.55;
   white-space: pre;
