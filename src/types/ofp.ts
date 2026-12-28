@@ -1,17 +1,10 @@
-export type AppLang = 'de' | 'en';
 export type AppMode = 'decode' | 'flight';
 export type UiScaleMode = 'auto' | '0.85' | '0.95' | '1' | '1.1' | '1.25' | '1.4';
 export type OfpNavTab = 'flight' | 'weights' | 'navlog' | 'fpl' | 'winds';
 export type WeightUnit = 'kgs' | 'lbs';
 
-export interface BilingualText {
-  de: string;
-  en: string;
-}
-
 export interface OfpSettings {
   theme: 'dark' | 'light';
-  lang: AppLang;
   mode: AppMode;
   simbriefUsername: string;
   uiScale: UiScaleMode;

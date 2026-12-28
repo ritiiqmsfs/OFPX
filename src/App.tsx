@@ -20,7 +20,6 @@ import type {
   WaypointCheckEntry,
 } from './types/ofp';
 import { SAMPLE_PDF_OFP } from './data/sampleOfp';
-import { tr } from './data/aviationDecoders';
 import {
   applyUiScale,
   fetchSimbriefOfpRaw,
@@ -44,7 +43,6 @@ const SETTINGS_KEY = 'ofpx_settings_v1';
 
 const DEFAULT_SETTINGS: OfpSettings = {
   theme: 'dark',
-  lang: 'de',
   mode: 'decode',
   simbriefUsername: '',
   uiScale: 'auto',
@@ -57,7 +55,6 @@ function loadSavedSettings(): OfpSettings {
     const parsed = JSON.parse(raw) as Partial<OfpSettings>;
     return {
       theme: parsed.theme === 'light' ? 'light' : 'dark',
-      lang: parsed.lang === 'en' ? 'en' : 'de',
       mode: parsed.mode === 'flight' ? 'flight' : 'decode',
       simbriefUsername: typeof parsed.simbriefUsername === 'string' ? parsed.simbriefUsername : '',
       uiScale: parsed.uiScale || 'auto',
@@ -203,24 +200,23 @@ export default function App() {
     }));
   }, []);
 
-  const lang = settings.lang;
   const navTabs: { id: OfpNavTab; step: string; label: string; icon: React.ReactNode }[] = [
     {
       id: 'flight',
       step: '01',
-      label: tr(lang, 'Flight & Dist', 'Flight & Dist'),
+      label: 'Flight & Dist',
       icon: <PlaneTakeoff size={14} />,
     },
     {
       id: 'weights',
       step: '02',
-      label: tr(lang, 'Weights & Fuel', 'Weights & Fuel'),
+      label: 'Weights & Fuel',
       icon: <Scale size={14} />,
     },
     {
       id: 'navlog',
       step: '03',
-      label: tr(lang, 'Route & Navlog', 'Route & Navlog'),
+      label: 'Route & Navlog',
       icon: <Compass size={14} />,
     },
     {
@@ -232,7 +228,7 @@ export default function App() {
     {
       id: 'winds',
       step: '05',
-      label: tr(lang, 'Winds & X-Ray', 'Winds & X-Ray'),
+      label: 'Winds & X-Ray',
       icon: <Wind size={14} />,
     },
   ];
@@ -267,7 +263,7 @@ export default function App() {
               type="button"
               className="flight-trigger"
               onClick={() => openModalExclusive('import')}
-              title={tr(lang, 'SimBrief OFP wechseln / laden', 'Switch or fetch SimBrief OFP')}
+              title="Switch or fetch SimBrief OFP"
             >
               <FileText size={14} color="var(--accent)" />
               <strong className="mono">{ofp.icaoCallsign}</strong>
@@ -313,35 +309,18 @@ export default function App() {
             />
           </div>
 
-          {/* Right: DE/EN Toggle + Refresh OFP + Theme + Settings */}
+          {/* Right: Refresh OFP + Theme + Settings */}
           <div className="topbar-right">
-            <div className="segmented-pill" aria-label="Language">
-              <button
-                type="button"
-                className={`seg-btn ${settings.lang === 'de' ? 'active' : ''}`}
-                onClick={() => updateSettings({ lang: 'de' })}
-              >
-                DE
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${settings.lang === 'en' ? 'active' : ''}`}
-                onClick={() => updateSettings({ lang: 'en' })}
-              >
-                EN
-              </button>
-            </div>
-
             <button
               type="button"
               className="btn btn-sm"
               onClick={handleRefreshSimbrief}
               disabled={refreshing}
-              title={tr(lang, 'SimBrief OFP aktualisieren', 'Refresh SimBrief OFP')}
+              title="Refresh SimBrief OFP"
             >
               <RefreshCw size={13} className={refreshing ? 'spin' : ''} />
               <span className="hide-compact">
-                {settings.simbriefUsername ? 'SimBrief' : tr(lang, 'OFP laden', 'Load OFP')}
+                {settings.simbriefUsername ? 'Refresh OFP' : 'Load OFP'}
               </span>
             </button>
 
@@ -361,7 +340,7 @@ export default function App() {
               type="button"
               className="topbar-icon-btn"
               onClick={() => openModalExclusive('settings')}
-              title={tr(lang, 'Einstellungen', 'Settings')}
+              title="Settings"
               aria-label="Settings"
             >
               <Settings size={15} />
@@ -402,7 +381,7 @@ export default function App() {
                 className="btn btn-sm btn-accent"
                 onClick={() => triggerQuitAndInstall()}
               >
-                {tr(lang, 'Jetzt neu starten', 'Restart Now')}
+                Restart Now
               </button>
             </div>
           )}
@@ -410,8 +389,7 @@ export default function App() {
           {fetchError && (
             <div className="notice notice-warn">
               <div>
-                <strong>{tr(lang, 'SimBrief-Abruf fehlgeschlagen:', 'SimBrief fetch failed:')}</strong>{' '}
-                {fetchError}
+                <strong>SimBrief fetch failed:</strong> {fetchError}
               </div>
               <button
                 type="button"
@@ -423,16 +401,11 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'flight' && (
-            <FlightDistView ofp={ofp} lang={lang} mode={settings.mode} />
-          )}
-          {activeTab === 'weights' && (
-            <WeightsFuelView ofp={ofp} lang={lang} mode={settings.mode} />
-          )}
+          {activeTab === 'flight' && <FlightDistView ofp={ofp} mode={settings.mode} />}
+          {activeTab === 'weights' && <WeightsFuelView ofp={ofp} mode={settings.mode} />}
           {activeTab === 'navlog' && (
             <RouteNavlogView
               ofp={ofp}
-              lang={lang}
               mode={settings.mode}
               atotUtc={atotUtc}
               onChangeAtotUtc={setAtotUtc}
@@ -440,23 +413,15 @@ export default function App() {
               onUpdateCheck={handleUpdateCheck}
             />
           )}
-          {activeTab === 'fpl' && (
-            <AtcFplView ofp={ofp} lang={lang} mode={settings.mode} />
-          )}
+          {activeTab === 'fpl' && <AtcFplView ofp={ofp} mode={settings.mode} />}
           {activeTab === 'winds' && (
-            <WindsXrayView
-              ofp={ofp}
-              lang={lang}
-              mode={settings.mode}
-              onJumpTab={setActiveTab}
-            />
+            <WindsXrayView ofp={ofp} mode={settings.mode} onJumpTab={setActiveTab} />
           )}
         </div>
       </main>
 
       <OfpImportModal
         open={importOpen}
-        lang={lang}
         initialUsername={settings.simbriefUsername}
         onClose={() => setImportOpen(false)}
         onLoadedOfp={handleLoadedOfp}

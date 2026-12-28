@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { AlertTriangle, BookOpen, Clock, Fuel, Scale, SlidersHorizontal } from 'lucide-react';
-import type { AppLang, AppMode, DecodedOfp } from '../types/ofp';
-import { formatHhmm, tr } from '../data/aviationDecoders';
+import type { AppMode, DecodedOfp } from '../types/ofp';
+import { formatHhmm } from '../data/aviationDecoders';
 
 interface WeightsFuelViewProps {
   ofp: DecodedOfp;
-  lang: AppLang;
   mode: AppMode;
 }
 
-export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
+export function WeightsFuelView({ ofp, mode }: WeightsFuelViewProps) {
   const isDecode = mode === 'decode';
   const w = ofp.weights;
   const f = ofp.fuel;
@@ -43,8 +42,8 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
 
   // Tankering calculation: Min Block Fuel for return leg + Trip Fuel of outbound leg
   const tankeringTargetBlock = returnMinBlock + f.tripFuel;
-  const tankeringExtraNeeded = Math.max(0, tankeringTargetBlock - f.blockFuel);
   const tankeringExceedsCap = tankeringTargetBlock > f.maxTankCapacity;
+  const tankeringExtraNeeded = Math.max(0, tankeringTargetBlock - f.blockFuel);
   const tankeringExceedsMlw = w.lamPln + tankeringExtraNeeded > w.lamMax;
   const maxSafeTankeringExtra = Math.max(
     0,
@@ -53,29 +52,17 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
 
   const limiterLabel =
     w.underloadLimiter === 'T'
-      ? tr(lang, 'TOM-limitiert (Maximale Startmasse)', 'TOM-limited (Max Take-off Mass)')
+      ? 'TOM-limited (Max Take-off Mass)'
       : w.underloadLimiter === 'Z'
-      ? tr(lang, 'ZFM-limitiert (Zero Fuel Mass)', 'ZFM-limited (Max Zero Fuel Mass)')
-      : tr(lang, 'LAM-limitiert (Maximale Landemasse)', 'LAM-limited (Max Landing Mass)');
+      ? 'ZFM-limited (Max Zero Fuel Mass)'
+      : 'LAM-limited (Max Landing Mass)';
 
   const limiterAdvice =
     w.underloadLimiter === 'T'
-      ? tr(
-          lang,
-          `Bei knapper TOM-Reserve (${w.underloadKg.toLocaleString()} ${u}) vor dem Start besonders prüfen, ob der reale Wind der ATIS / Performance-Rechnung entspricht. +1 kg mehr über MTOW ist unzulässig.`,
-          `With tight TOM margin (${w.underloadKg.toLocaleString()} ${u}), verify live wind matches ATIS/performance before takeoff. Exceeding MTOW by even 1 ${u} is illegal.`
-        )
+      ? `With tight TOM margin (${w.underloadKg.toLocaleString()} ${u}), verify live wind matches ATIS/performance before takeoff. Exceeding MTOW by even 1 ${u} is illegal.`
       : w.underloadLimiter === 'L'
-      ? tr(
-          lang,
-          `Bei knapper Landemassen-Reserve (${w.underloadKg.toLocaleString()} ${u}) unterwegs ggf. Shortcuts ablehnen oder 1–2 FL tiefer fliegen, um nicht über MLW zu landen (Overweight Landings nur bei Non-Normals!).`,
-          `With tight Landing Mass margin (${w.underloadKg.toLocaleString()} ${u}), consider declining shortcuts or flying 1–2 FL lower to burn fuel so you do not arrive above MLW.`
-        )
-      : tr(
-          lang,
-          `Strukturelles ZFM-Limit bestimmt den Underload (${w.underloadKg.toLocaleString()} ${u}). Je leerer die Flächentanks, desto größer die Flügelbiegemomente — keine weitere Nutzlast über MZFW laden.`,
-          `Structural ZFM sets the underload (${w.underloadKg.toLocaleString()} ${u}). Lighter wing tanks reduce wing-bending relief — no further payload above MZFW.`
-        );
+      ? `With tight Landing Mass margin (${w.underloadKg.toLocaleString()} ${u}), consider declining shortcuts or flying 1–2 FL lower to burn fuel so you do not arrive above MLW.`
+      : `Structural ZFM sets the underload (${w.underloadKg.toLocaleString()} ${u}). Lighter wing tanks reduce wing-bending relief — no further payload above MZFW.`;
 
   const sumEndurMin = f.tripMin + f.contingencyMin + f.alternateMin + f.finalReserveMin + f.additionalMin;
   const roundingDiff = f.plannedTakeoffMin - sumEndurMin;
@@ -89,7 +76,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Scale size={15} color="var(--accent)" />
             <span className="panel-bar-title">
-              03 · {tr(lang, 'Beladung, Massengrenzen & „Lowest of Three“-Underload', 'Loading, Mass Limits & “Lowest of Three” Underload')}
+              03 · Loading, Mass Limits &amp; “Lowest of Three” Underload
             </span>
           </div>
           <span className={`tag ${w.underloadKg < 1000 ? 'tag-warn' : 'tag-ok'}`}>
@@ -104,40 +91,28 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
             <span className="k-value mono">
               {w.cateringCode} · {w.paxCount} PAX
             </span>
-            <span className="k-note">
-              {tr(lang, 'Catering-Code & gebuchte Passagiere', 'Catering code & booked passengers')}
-            </span>
+            <span className="k-note">Catering code &amp; booked passengers</span>
           </div>
           <div className="grid-cell">
             <span className="k-label">CARGO (SIMBRIEF: BAGS)</span>
             <span className="k-value mono">
               {w.cargoWeight.toLocaleString()} {u}
             </span>
-            <span className="k-note">
-              {tr(
-                lang,
-                `SimBrief zeigt hier Gepäck (${w.bagCount} Stk.)`,
-                `SimBrief lists passenger baggage here (${w.bagCount} pcs)`
-              )}
-            </span>
+            <span className="k-note">SimBrief lists passenger baggage here ({w.bagCount} pcs)</span>
           </div>
           <div className="grid-cell">
             <span className="k-label">PTTL (PAYLOAD)</span>
             <span className="k-value mono">
               {w.pttl.toLocaleString()} {u}
             </span>
-            <span className="k-note">
-              {tr(lang, 'Planned Total Load (PAX + Gepäck + Fracht)', 'Planned Total Load (PAX + bags + freight)')}
-            </span>
+            <span className="k-note">Planned Total Load (PAX + bags + freight)</span>
           </div>
           <div className="grid-cell">
             <span className="k-label">DOM (DRY OPERATING MASS)</span>
             <span className="k-value mono">
               {w.dom.toLocaleString()} {u}
             </span>
-            <span className="k-note">
-              {tr(lang, 'Flugzeug + Crew + Catering + Wasser (ohne Fuel)', 'Airframe + crew + catering + water (no fuel)')}
-            </span>
+            <span className="k-note">Airframe + crew + catering + water (no fuel)</span>
           </div>
         </div>
 
@@ -147,10 +122,10 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
             <table className="ofp-table">
               <thead>
                 <tr>
-                  <th>{tr(lang, 'Masse', 'Mass')} ({u})</th>
+                  <th>Mass ({u})</th>
                   <th className="num">MAL (Max)</th>
                   <th className="num">PLN (Plan)</th>
-                  <th className="num">{tr(lang, 'Reserve', 'Margin')}</th>
+                  <th className="num">Margin</th>
                 </tr>
               </thead>
               <tbody>
@@ -160,7 +135,17 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   </td>
                   <td className="num mono">{w.zfmMax.toLocaleString()}</td>
                   <td className="num mono">{w.zfmPln.toLocaleString()}</td>
-                  <td className="num mono" style={{ color: w.zfmMargin < 0 ? 'var(--danger)' : w.underloadLimiter === 'Z' ? 'var(--warn)' : 'var(--ok)' }}>
+                  <td
+                    className="num mono"
+                    style={{
+                      color:
+                        w.zfmMargin < 0
+                          ? 'var(--danger)'
+                          : w.underloadLimiter === 'Z'
+                          ? 'var(--warn)'
+                          : 'var(--ok)',
+                    }}
+                  >
                     {w.zfmMargin >= 0 ? '+' : ''}
                     {w.zfmMargin.toLocaleString()} {w.underloadLimiter === 'Z' ? '◀ Z' : ''}
                   </td>
@@ -171,7 +156,17 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   </td>
                   <td className="num mono">{w.tomMax.toLocaleString()}</td>
                   <td className="num mono">{w.tomPln.toLocaleString()}</td>
-                  <td className="num mono" style={{ color: w.tomMargin < 0 ? 'var(--danger)' : w.underloadLimiter === 'T' ? 'var(--warn)' : 'var(--ok)' }}>
+                  <td
+                    className="num mono"
+                    style={{
+                      color:
+                        w.tomMargin < 0
+                          ? 'var(--danger)'
+                          : w.underloadLimiter === 'T'
+                          ? 'var(--warn)'
+                          : 'var(--ok)',
+                    }}
+                  >
                     {w.tomMargin >= 0 ? '+' : ''}
                     {w.tomMargin.toLocaleString()} {w.underloadLimiter === 'T' ? '◀ T' : ''}
                   </td>
@@ -182,7 +177,17 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   </td>
                   <td className="num mono">{w.lamMax.toLocaleString()}</td>
                   <td className="num mono">{w.lamPln.toLocaleString()}</td>
-                  <td className="num mono" style={{ color: w.lamMargin < 0 ? 'var(--danger)' : w.underloadLimiter === 'L' ? 'var(--warn)' : 'var(--ok)' }}>
+                  <td
+                    className="num mono"
+                    style={{
+                      color:
+                        w.lamMargin < 0
+                          ? 'var(--danger)'
+                          : w.underloadLimiter === 'L'
+                          ? 'var(--warn)'
+                          : 'var(--ok)',
+                    }}
+                  >
                     {w.lamMargin >= 0 ? '+' : ''}
                     {w.lamMargin.toLocaleString()} {w.underloadLimiter === 'L' ? '◀ L' : ''}
                   </td>
@@ -206,7 +211,9 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
             <div className="mono" style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>
               Z = ZFM · T = Take-off Mass · L = Landing Mass · min({w.zfmMargin.toLocaleString()},{' '}
               {w.tomMargin.toLocaleString()}, {w.lamMargin.toLocaleString()}) ={' '}
-              <strong>{w.underloadKg.toLocaleString()} {u}</strong>
+              <strong>
+                {w.underloadKg.toLocaleString()} {u}
+              </strong>
             </div>
           </div>
         </div>
@@ -219,9 +226,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
           <div className="panel-bar">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Fuel size={15} color="var(--accent)" />
-              <span className="panel-bar-title">
-                05 · {tr(lang, 'Kraftstoff-Aufschlüsselung', 'Fuel Ladder & Endurance')}
-              </span>
+              <span className="panel-bar-title">05 · Fuel Ladder &amp; Endurance</span>
             </div>
             <span className="tag tag-accent">
               BLOCK {f.blockFuel.toLocaleString()} {u}
@@ -233,7 +238,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
               <table className="ofp-table">
                 <thead>
                   <tr>
-                    <th>{tr(lang, 'Position', 'Item')}</th>
+                    <th>Item</th>
                     <th className="num">FUEL ({u})</th>
                     <th className="num">ENDUR</th>
                   </tr>
@@ -242,11 +247,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   <tr>
                     <td>
                       <strong>TRIP FUEL</strong>
-                      {isDecode && (
-                        <div className="k-note">
-                          {tr(lang, 'Start bis Landung am Ziel', 'Takeoff to touchdown at destination')}
-                        </div>
-                      )}
+                      {isDecode && <div className="k-note">Takeoff to touchdown at destination</div>}
                     </td>
                     <td className="num mono">{f.tripFuel.toLocaleString()}</td>
                     <td className="num mono">{formatHhmm(f.tripMin)}</td>
@@ -254,11 +255,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   <tr>
                     <td>
                       <strong>CONT {f.contingencyMin} MIN</strong>
-                      {isDecode && (
-                        <div className="k-note">
-                          {tr(lang, 'Reserve für unvorhergesehene Abweichungen', 'Contingency for unforeseen deviations')}
-                        </div>
-                      )}
+                      {isDecode && <div className="k-note">Contingency for unforeseen deviations</div>}
                     </td>
                     <td className="num mono">{f.contingencyFuel.toLocaleString()}</td>
                     <td className="num mono">{formatHhmm(f.contingencyMin)}</td>
@@ -266,11 +263,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   <tr>
                     <td>
                       <strong>ALT / {ofp.alternates[0]?.icao || 'NONE'}</strong>
-                      {isDecode && (
-                        <div className="k-note">
-                          {tr(lang, 'Go-Around bis Ausweichflugplatz', 'Missed approach to alternate airport')}
-                        </div>
-                      )}
+                      {isDecode && <div className="k-note">Missed approach to alternate airport</div>}
                     </td>
                     <td className="num mono">{f.alternateFuel.toLocaleString()}</td>
                     <td className="num mono">{formatHhmm(f.alternateMin)}</td>
@@ -280,11 +273,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                       <strong>FINAL RES</strong>
                       {isDecode && (
                         <div className="k-note">
-                          {tr(
-                            lang,
-                            'Eiserne 30-Min-Reserve! Gefährdet → „Minimum Fuel“, Anbruch → „Mayday Fuel“',
-                            'Iron 30-min reserve! At risk → “Minimum Fuel”, below → “Mayday Fuel”'
-                          )}
+                          Iron 30-min reserve! At risk → “Minimum Fuel”, below → “Mayday Fuel”
                         </div>
                       )}
                     </td>
@@ -299,11 +288,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                     <tr>
                       <td>
                         <strong>ADDFU</strong>
-                        {isDecode && (
-                          <div className="k-note">
-                            {tr(lang, 'Additional Fuel (z. B. ohne Alternate / Maintenance)', 'Additional required fuel')}
-                          </div>
-                        )}
+                        {isDecode && <div className="k-note">Additional required fuel</div>}
                       </td>
                       <td className="num mono">{f.additionalFuel.toLocaleString()}</td>
                       <td className="num mono">{formatHhmm(f.additionalMin)}</td>
@@ -311,23 +296,19 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   )}
                   <tr className="is-subtotal">
                     <td>
-                      <strong>PLNTOF</strong>{' '}
-                      <span className="k-note">Planned Take-off Fuel</span>
+                      <strong>PLNTOF</strong> <span className="k-note">Planned Take-off Fuel</span>
                     </td>
                     <td className="num mono">{f.plannedTakeoffFuel.toLocaleString()}</td>
                     <td className="num mono">{formatHhmm(f.plannedTakeoffMin)}</td>
                   </tr>
                   <tr>
                     <td>
-                      <strong>EXTRA / POSS {w.underloadKg}{w.underloadLimiter}</strong>
+                      <strong>
+                        EXTRA / POSS {w.underloadKg}
+                        {w.underloadLimiter}
+                      </strong>
                       {isDecode && (
-                        <div className="k-note">
-                          {tr(
-                            lang,
-                            'Freiwilliger Puffer (begrenzt durch Underload)',
-                            'Discretionary buffer (capped by aircraft underload)'
-                          )}
-                        </div>
+                        <div className="k-note">Discretionary buffer (capped by aircraft underload)</div>
                       )}
                     </td>
                     <td className="num mono">{f.extraFuel.toLocaleString()}</td>
@@ -336,11 +317,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   <tr>
                     <td>
                       <strong>TAXI</strong>
-                      {isDecode && (
-                        <div className="k-note">
-                          {tr(lang, 'Rollen am Boden bis zur Startbahn', 'Ground taxi burn to departure runway')}
-                        </div>
-                      )}
+                      {isDecode && <div className="k-note">Ground taxi burn to departure runway</div>}
                     </td>
                     <td className="num mono">{f.taxiFuel.toLocaleString()}</td>
                     <td className="num mono">{formatHhmm(f.taxiMin)}</td>
@@ -348,7 +325,9 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   <tr className="is-total">
                     <td>
                       <strong>BLOCK FUEL</strong>{' '}
-                      <span className="k-note">MTCAP {f.maxTankCapacity.toLocaleString()} {u}</span>
+                      <span className="k-note">
+                        MTCAP {f.maxTankCapacity.toLocaleString()} {u}
+                      </span>
                     </td>
                     <td className="num mono" style={{ color: 'var(--accent)' }}>
                       {f.blockFuel.toLocaleString()}
@@ -381,11 +360,9 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
               <div className="explain-box">
                 <AlertTriangle size={15} color="var(--warn)" style={{ flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  {tr(
-                    lang,
-                    `Hinweis zur Endurance-Summe: Einzelzeiten ergeben ${formatHhmm(sumEndurMin)}, PLNTOF zeigt ${formatHhmm(f.plannedTakeoffMin)} (${roundingDiff > 0 ? '+' : ''}${roundingDiff} min Rundungsdifferenz aus internen Nachkommastellen — völlig normal im OFP!).`,
-                    `Endurance rounding note: component times sum to ${formatHhmm(sumEndurMin)}, while PLNTOF shows ${formatHhmm(f.plannedTakeoffMin)} (${roundingDiff > 0 ? '+' : ''}${roundingDiff} min internal decimal rounding — completely normal in real OFPs).`
-                  )}
+                  Endurance rounding note: component times sum to {formatHhmm(sumEndurMin)}, while PLNTOF shows{' '}
+                  {formatHhmm(f.plannedTakeoffMin)} ({roundingDiff > 0 ? '+' : ''}
+                  {roundingDiff} min internal decimal rounding — completely normal in real OFPs).
                 </div>
               </div>
             )}
@@ -398,9 +375,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
             <div className="panel-bar">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <SlidersHorizontal size={15} color="var(--accent)" />
-                <span className="panel-bar-title">
-                  06 · {tr(lang, 'Fuel-Sensitivity Simulator („Was wäre wenn?“)', 'Fuel Sensitivity Simulator (“What-If”)')}
-                </span>
+                <span className="panel-bar-title">06 · Fuel Sensitivity Simulator (“What-If”)</span>
               </div>
               <span className="tag tag-muted">
                 ZFM ±1000: +{f.zfmIncr1000KgBurn} / {f.zfmDecr1000KgBurn}
@@ -410,9 +385,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
             <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="field">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="field-label">
-                    {tr(lang, 'ZFW-Änderung (z. B. Last-Minute PAX/Cargo)', 'ZFW Change (e.g. Last-Minute PAX/Cargo)')}
-                  </span>
+                  <span className="field-label">ZFW Change (e.g. Last-Minute PAX/Cargo)</span>
                   <span className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>
                     {zfmDeltaKg >= 0 ? '+' : ''}
                     {zfmDeltaKg.toLocaleString()} {u} → {zfmFuelDelta >= 0 ? '+' : ''}
@@ -432,9 +405,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
 
               <div className="field">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="field-label">
-                    {tr(lang, 'Niedrigere Reiseflughöhe (ATC Level Cap)', 'Lower Cruise Flight Level (ATC Level Cap)')}
-                  </span>
+                  <span className="field-label">Lower Cruise Flight Level (ATC Level Cap)</span>
                   <span className="mono" style={{ fontWeight: 700, color: flDropSteps > 0 ? 'var(--warn)' : 'var(--text-2)' }}>
                     FL{ofp.initFl - flDropSteps * 20} ({flFuelDelta > 0 ? `+${flFuelDelta} ${u}` : 'Planned'})
                   </span>
@@ -455,7 +426,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
 
               <div className="split-2" style={{ gap: 10 }}>
                 <div className="mini-stat-box">
-                  <span className="k-label">{tr(lang, 'SIMULIERTER TRIP FUEL', 'SIMULATED TRIP FUEL')}</span>
+                  <span className="k-label">SIMULATED TRIP FUEL</span>
                   <span
                     className="k-value mono"
                     style={{
@@ -472,7 +443,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                   </span>
                 </div>
                 <div className="mini-stat-box">
-                  <span className="k-label">{tr(lang, 'SIMULIERTE FLUGZEIT (EET)', 'SIMULATED AIRTIME (EET)')}</span>
+                  <span className="k-label">SIMULATED AIRTIME (EET)</span>
                   <span className="k-value mono">{formatHhmm(simEetMin)}</span>
                 </div>
               </div>
@@ -481,11 +452,9 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                 <div className="explain-box">
                   <BookOpen size={15} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
                   <div>
-                    {tr(
-                      lang,
-                      'Physik dahinter: Schwereres Flugzeug → mehr Auftrieb nötig → mehr Widerstand → mehr Schub → mehr Verbrauch. Tiefere Flughöhe (ohne Windwechsel) → etwas schneller (kürzere EET), aber spürbar höherer Verbrauch durch dichtere Luft.',
-                      'Physics behind it: Heavier aircraft → more lift needed → more induced drag → more thrust → higher fuel burn. Flying lower (ignoring wind) is slightly faster (shorter EET) but burns more fuel in denser air.'
-                    )}
+                    Physics behind it: Heavier aircraft → more lift needed → more induced drag → more thrust →
+                    higher fuel burn. Flying lower (ignoring wind) is slightly faster (shorter EET) but burns
+                    more fuel in denser air.
                   </div>
                 </div>
               )}
@@ -495,25 +464,15 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
           {/* Tankering Calculator */}
           <section className="panel">
             <div className="panel-bar">
-              <span className="panel-bar-title">
-                {tr(lang, 'Tankering-Prüfung (Sprit für Rückflug mittanken)', 'Tankering Check (Carry Return-Leg Fuel)')}
-              </span>
+              <span className="panel-bar-title">Tankering Check (Carry Return-Leg Fuel)</span>
               <span className={`tag ${tankeringExceedsCap || tankeringExceedsMlw ? 'tag-danger' : 'tag-ok'}`}>
-                {tankeringExceedsCap
-                  ? 'OVER MTCAP'
-                  : tankeringExceedsMlw
-                  ? 'OVER MLW'
-                  : tr(lang, 'MÖGLICH', 'FEASIBLE')}
+                {tankeringExceedsCap ? 'OVER MTCAP' : tankeringExceedsMlw ? 'OVER MLW' : 'FEASIBLE'}
               </span>
             </div>
             <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="field">
                 <label className="field-label" htmlFor="tankering-return-input">
-                  {tr(
-                    lang,
-                    `Gewünschter Min. Block Fuel für den Rückflug (${u})`,
-                    `Desired Min Block Fuel for Return Leg (${u})`
-                  )}
+                  Desired Min Block Fuel for Return Leg ({u})
                 </label>
                 <input
                   id="tankering-return-input"
@@ -526,12 +485,14 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                 />
               </div>
               <div className="mono" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-2)' }}>
-                {tr(lang, 'Formel:', 'Formula:')} {returnMinBlock.toLocaleString()} + {f.tripFuel.toLocaleString()} (Trip) ={' '}
+                Formula: {returnMinBlock.toLocaleString()} + {f.tripFuel.toLocaleString()} (Trip) ={' '}
                 <strong style={{ color: 'var(--text)' }}>
                   {tankeringTargetBlock.toLocaleString()} {u}
                 </strong>{' '}
-                · {tr(lang, 'Max. sicher tankbar (MLW/TOM/MTCAP):', 'Max safe extra (MLW/TOM/MTCAP):')}{' '}
-                <strong style={{ color: 'var(--accent)' }}>+{maxSafeTankeringExtra.toLocaleString()} {u}</strong>
+                · Max safe extra (MLW/TOM/MTCAP):{' '}
+                <strong style={{ color: 'var(--accent)' }}>
+                  +{maxSafeTankeringExtra.toLocaleString()} {u}
+                </strong>
               </div>
             </div>
           </section>
@@ -543,9 +504,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
         <div className="panel-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Clock size={15} color="var(--accent)" />
-            <span className="panel-bar-title">
-              07 · {tr(lang, 'Ausweichflugplatz (Alternate Info) & Zeitplanung', 'Alternate Info & Block / Airtime Schedule')}
-            </span>
+            <span className="panel-bar-title">07 · Alternate Info &amp; Block / Airtime Schedule</span>
           </div>
           {ofp.times.delayVsSchedMin !== 0 && (
             <span className={`tag ${ofp.times.delayVsSchedMin > 0 ? 'tag-warn' : 'tag-ok'}`}>
@@ -580,7 +539,9 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
                       </td>
                       <td className="num mono">{a.distanceNm} NM</td>
                       <td className="num mono">
-                        {a.windCompKt >= 0 ? `P${String(a.windCompKt).padStart(3, '0')}` : `M${String(Math.abs(a.windCompKt)).padStart(3, '0')}`}
+                        {a.windCompKt >= 0
+                          ? `P${String(a.windCompKt).padStart(3, '0')}`
+                          : `M${String(Math.abs(a.windCompKt)).padStart(3, '0')}`}
                         /{a.flightLevel}
                       </td>
                       <td className="num mono">{formatHhmm(a.timeMin)}</td>
@@ -607,7 +568,7 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
               <table className="ofp-table">
                 <thead>
                   <tr>
-                    <th>{tr(lang, 'Station', 'Station')}</th>
+                    <th>Station</th>
                     <th className="num">STD / STA</th>
                     <th className="num">ETD / ETA</th>
                     <th className="num">EST TOF/LDG</th>
@@ -686,11 +647,8 @@ export function WeightsFuelView({ ofp, lang, mode }: WeightsFuelViewProps) {
               <div className="explain-box">
                 <BookOpen size={15} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
                 <div>
-                  {tr(
-                    lang,
-                    'Blockzeit (OFB → ONB) ist operationell relevant und kommt ins Flugbuch. Airtime (TOF → LDG) zählt für Wartungsintervalle. STD/STA sind die Ticketzeiten; ETD/ETA zeigen die reale Erwartung inkl. Gegenwind und Taxi-Puffern.',
-                    'Block Time (OFB → ONB) is operationally relevant and logged in your pilot logbook. Airtime (TOF → LDG) is mainly tracked for aircraft maintenance intervals.'
-                  )}
+                  Block Time (OFB → ONB) is operationally relevant and logged in your pilot logbook. Airtime
+                  (TOF → LDG) is primarily tracked for aircraft maintenance intervals.
                 </div>
               </div>
             )}

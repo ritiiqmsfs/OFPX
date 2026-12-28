@@ -11,7 +11,6 @@ import {
   Thermometer,
 } from 'lucide-react';
 import type {
-  AppLang,
   AppMode,
   DecodedOfp,
   OfpRouteToken,
@@ -22,13 +21,11 @@ import {
   decodeFirCode,
   diffUtcMinutes,
   formatHhmm,
-  tr,
 } from '../data/aviationDecoders';
 import { copyTextToClipboard } from '../engine/ofpApi';
 
 interface RouteNavlogViewProps {
   ofp: DecodedOfp;
-  lang: AppLang;
   mode: AppMode;
   atotUtc: string;
   onChangeAtotUtc: (val: string) => void;
@@ -38,7 +35,7 @@ interface RouteNavlogViewProps {
 
 type NavColTopic = 'mora' | 'avtt' | 'wind' | 'spd' | 'tmp' | 'tp' | 'fuel';
 
-function explainRouteToken(token: OfpRouteToken, lang: AppLang): { title: string; body: string } {
+function explainRouteToken(token: OfpRouteToken): { title: string; body: string } {
   switch (token.kind) {
     case 'speed_level': {
       const m = token.raw.match(/^([NMK])(\d{4})F(\d{3})$/);
@@ -47,78 +44,47 @@ function explainRouteToken(token: OfpRouteToken, lang: AppLang): { title: string
         const spd = m[1] === 'M' ? `0.${m[2].slice(1)}` : `${Number(m[2])} ${unit}`;
         const fl = `FL${m[3]}`;
         return {
-          title: `${token.raw} — ${tr(lang, 'Initial Speed & Cruise Level', 'Initial Speed & Cruise Level')}`,
-          body: tr(
-            lang,
-            `N = Knoten (True Airspeed), ${spd}, Ziel-Reiseflughöhe ${fl}. Wird im ATC-Flugplan exakt so übermittelt.`,
-            `N = Knots (True Airspeed), ${spd}, initial cruising level ${fl}. Filed identically in the ICAO ATC Flight Plan.`
-          ),
+          title: `${token.raw} — Initial Speed & Cruise Level`,
+          body: `N = Knots (True Airspeed), ${spd}, initial cruising level ${fl}. Filed identically in the ICAO ATC Flight Plan.`,
         };
       }
       return {
         title: `${token.raw} — Speed / Level`,
-        body: tr(
-          lang,
-          'Geplante Reisegeschwindigkeit und erste Reiseflughöhe.',
-          'Planned cruise speed and initial flight level.'
-        ),
+        body: 'Planned cruise speed and initial flight level.',
       };
     }
     case 'sid':
       return {
         title: `${token.raw} — SID (Standard Instrument Departure)`,
-        body: tr(
-          lang,
-          'Standard-Abflugroute vom Startflughafen auf die erste Luftstraße bzw. den ersten Enroute-Wegpunkt.',
-          'Standard Instrument Departure connecting the departure runway to the enroute airway structure.'
-        ),
+        body: 'Standard Instrument Departure connecting the departure runway to the enroute airway structure.',
       };
     case 'star':
       return {
         title: `${token.raw} — STAR (Standard Terminal Arrival Route)`,
-        body: tr(
-          lang,
-          'Standard-Anflugroute vom letzten Enroute-Wegpunkt in Richtung Endanflug / Initial Approach Fix (IAF).',
-          'Standard Terminal Arrival Route guiding the aircraft from the enroute phase toward the Initial Approach Fix (IAF).'
-        ),
+        body: 'Standard Terminal Arrival Route guiding the aircraft from the enroute phase toward the Initial Approach Fix (IAF).',
       };
     case 'dct':
       return {
         title: 'DCT — Direct Routing (Free Route Airspace)',
-        body: tr(
-          lang,
-          'Direkte Verbindung ohne feste Luftstraße — Standard im modernen europäischen Free Route Airspace (FRA), spart Strecke und Kerosin.',
-          'Direct leg without a published airway — standard across modern European Free Route Airspace (FRA) to save track miles and fuel.'
-        ),
+        body: 'Direct leg without a published airway — standard across modern European Free Route Airspace (FRA) to save track miles and fuel.',
       };
     case 'airway':
       return {
-        title: `${token.raw} — ${tr(lang, 'Luftstraße (Airway)', 'Published Airway')}`,
-        body: tr(
-          lang,
-          token.raw.startsWith('U')
-            ? 'Upper Airway („U“ = oberer Luftraum, i. d. R. über FL245) — verbindet feste Wegpunkte wie eine Autobahn am Himmel.'
-            : 'Veröffentlichte Luftstraße (Airway) zwischen zwei Wegpunkten im Flugplan.',
-          token.raw.startsWith('U')
-            ? 'Upper Airway (“U” = upper airspace, typically above FL245) — published sky highway connecting waypoints.'
-            : 'Published ATS airway segment connecting two waypoints.'
-        ),
+        title: `${token.raw} — Published Airway`,
+        body: token.raw.startsWith('U')
+          ? 'Upper Airway (“U” = upper airspace, typically above FL245) — published sky highway connecting waypoints.'
+          : 'Published ATS airway segment connecting two waypoints.',
       };
     default:
       return {
-        title: `${token.raw} — ${tr(lang, 'Wegpunkt (Waypoint / Fix)', 'Waypoint / Navigation Fix')}`,
-        body: tr(
-          lang,
-          '5-stelliger RNAV-Fix oder 2–3-stellige Funknavigationshilfe (VOR/NDB) entlang der Route.',
-          '5-letter RNAV waypoint or 2–3 letter radio navaid (VOR/NDB) along the planned route.'
-        ),
+        title: `${token.raw} — Waypoint / Navigation Fix`,
+        body: '5-letter RNAV waypoint or 2–3 letter radio navaid (VOR/NDB) along the planned route.',
       };
   }
 }
 
 export function RouteNavlogView({
   ofp,
-  lang,
   mode,
   atotUtc,
   onChangeAtotUtc,
@@ -143,7 +109,7 @@ export function RouteNavlogView({
   }, [ofp.navlog]);
 
   const activeToken = ofp.routeTokens[selectedTokenIdx] || ofp.routeTokens[0];
-  const tokenExplanation = activeToken ? explainRouteToken(activeToken, lang) : null;
+  const tokenExplanation = activeToken ? explainRouteToken(activeToken) : null;
 
   const filteredNavlog = useMemo(() => {
     if (phaseFilter === 'ALL') return ofp.navlog;
@@ -164,65 +130,37 @@ export function RouteNavlogView({
     mora: {
       label: 'MORA',
       title: 'MORA — Minimum Off-Route Altitude',
-      text: tr(
-        lang,
-        'Geringste sichere Höhe (in 100 ft, z. B. 33 = 3.300 ft) innerhalb von 10 NM links/rechts der Strecke mit mindestens 1.000 ft (im Gebirge 2.000 ft) Hindernisfreiheit. Kritisch bei Druckabfall oder Triebwerksausfall (Driftdown)!',
-        'Minimum safe obstacle-clearance altitude (in hundreds of feet, e.g. 33 = 3,300 ft) within 10 NM either side of track (1,000 ft clearance, 2,000 ft in mountainous terrain). Essential during decompression or engine-out driftdown.'
-      ),
+      text: 'Minimum safe obstacle-clearance altitude (in hundreds of feet, e.g. 33 = 3,300 ft) within 10 NM either side of track (1,000 ft clearance, 2,000 ft in mountainous terrain). Essential during decompression or engine-out driftdown.',
     },
     avtt: {
       label: 'AVTT',
       title: 'AVTT — Average True Track',
-      text: tr(
-        lang,
-        'Durchschnittlicher rechtweisender Kurs (bezogen auf geografisch Nord) auf diesem Abschnitt. Achtung: Im Cockpit fliegst du Magnetkurse (Magnetic Track), die je nach Ortsmissweisung (Variation) leicht abweichen.',
-        'Average True Track (referenced to True North) across the leg. Note: flight deck displays normally show Magnetic Track, offset by local magnetic variation.'
-      ),
+      text: 'Average True Track (referenced to True North) across the leg. Note: flight deck displays normally show Magnetic Track, offset by local magnetic variation.',
     },
     wind: {
       label: 'W/V',
       title: 'W/V — Wind Direction / Velocity',
-      text: tr(
-        lang,
-        'Vorhergesagter Höhenwind am Wegpunkt (Richtung aus der der Wind weht / Geschwindigkeit in Knoten, z. B. 320/068). Im FMC/MCDU als Cruise Winds eingeben für exakte ETA & Fuel-Vorhersage!',
-        'Forecast upper-air wind at the fix (true direction FROM / speed in knots, e.g. 320/068). Enter into FMC/MCDU Cruise Winds for accurate fuel and ETA predictions.'
-      ),
+      text: 'Forecast upper-air wind at the fix (true direction FROM / speed in knots, e.g. 320/068). Enter into FMC/MCDU Cruise Winds for accurate fuel and ETA predictions.',
     },
     spd: {
       label: 'SPD / GS / TAS',
       title: 'SPD (IAS/Mach) · GS · TAS',
-      text: tr(
-        lang,
-        'Im Steig-/Sinkflug steht SPD als Knoten (z. B. 300 kt), im Reiseflug als Machzahl (z. B. 788 = M0.788). TAS = wahre Eigengeschwindigkeit in der Luft, GS = Geschwindigkeit über Grund (TAS ± Windkomponente).',
-        'During climb/descent SPD is knots (e.g. 300 kt); in cruise it switches to Mach (e.g. 788 = M0.788). TAS = True Airspeed through air; GS = Groundspeed (TAS ± wind component).'
-      ),
+      text: 'During climb/descent SPD is knots (e.g. 300 kt); in cruise it switches to Mach (e.g. 788 = M0.788). TAS = True Airspeed through air; GS = Groundspeed (TAS ± wind component).',
     },
     tmp: {
       label: 'TMP (ISA vs OAT)',
-      title: tr(lang, 'TMP — Warum Steigflug P/M zeigt, Reiseflug aber −51 °C', 'TMP — Why Climb shows P/M while Cruise shows −51 °C'),
-      text: tr(
-        lang,
-        'Klassische OFP-Falle! In Climb & Descent steht die ISA-Abweichung (P11 = +11 °C wärmer als ISA, M06 = −6 °C kälter als ISA). Sobald du im Cruise bist (FL340), zeigt TMP die echte Außentemperatur OAT (z. B. −51 °C). Faustformel für ISA: 15 − 2 × (FL / 10).',
-        'Classic OFP gotcha! During Climb & Descent, TMP shows ISA Deviation (P11 = ISA +11 °C, M06 = ISA −6 °C). Once established in Cruise, TMP switches to actual OAT (e.g. −51 °C). ISA rule of thumb: 15 − 2 × (FL / 10).'
-      ),
+      title: 'TMP — Why Climb shows P/M while Cruise shows −51 °C',
+      text: 'Classic OFP gotcha! During Climb & Descent, TMP shows ISA Deviation (P11 = ISA +11 °C, M06 = ISA −6 °C). Once established in Cruise, TMP switches to actual OAT (e.g. −51 °C). ISA rule of thumb: 15 − 2 × (FL / 10).',
     },
     tp: {
       label: 'TP (TROPOPAUSE)',
-      title: tr(lang, 'TP — Tropopausenhöhe (Wettergrenze)', 'TP — Tropopause Flight Level'),
-      text: tr(
-        lang,
-        'Grenze zwischen Troposphäre (Wetter, Gewitter, Konvektion) und Stratosphäre (ruhige, klare Luft). Fliegst du unterhalb der TP (z. B. FL340 bei TP 380), ist noch mit Wetter/Wolken zu rechnen; nahe der TP droht oft Clear Air Turbulence (CAT).',
-        'Boundary between the troposphere (weather, thunderstorms) and stratosphere (smooth air). Cruising below TP means weather can still reach your level; cruising right near TP often brings Clear Air Turbulence (CAT).'
-      ),
+      title: 'TP — Tropopause Flight Level',
+      text: 'Boundary between the troposphere (weather, thunderstorms) and stratosphere (smooth air). Cruising below TP means weather can still reach your level; cruising right near TP often brings Clear Air Turbulence (CAT).',
     },
     fuel: {
       label: 'RF / FU & ETO / ATO',
-      title: tr(lang, 'Enroute Fuel-Check & Tank-Leck-Erkennung', 'Enroute Fuel Check & Leak Detection'),
-      text: tr(
-        lang,
-        'RF = Remaining Fuel (Resttreibstoff in Tonnen), FU = Fuel Used (Verbrauch seit Start). Trage unterwegs am Wegpunkt deine echte Zeit (ATO) und FOB (t) ein: OFPX berechnet sofort die Abweichung. Wenn FOB dauerhaft stärker fällt als geplant (≥ 0,4 t), prüfe Wind, Höhe, Anti-Ice oder ein mögliches Tank-Leck!',
-        'RF = Remaining Fuel (tonnes), FU = Fuel Used since takeoff. Log your Actual Time Over (ATO) and live FOB (t) at each fix: OFPX flags schedule drift and excess fuel burn (≥ 0.4 t) immediately.'
-      ),
+      title: 'Enroute Fuel Check & Leak Detection',
+      text: 'RF = Remaining Fuel (tonnes), FU = Fuel Used since takeoff. Log your Actual Time Over (ATO) and live FOB (t) at each fix: OFPX flags schedule drift and excess fuel burn (≥ 0.4 t) immediately.',
     },
   };
 
@@ -233,15 +171,13 @@ export function RouteNavlogView({
         <div className="panel-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Route size={15} color="var(--accent)" />
-            <span className="panel-bar-title">
-              04 · {tr(lang, 'Routen-Decoder & MCDU-Anflugtipp (IAF)', 'Route String Decoder & MCDU Approach Tip (IAF)')}
-            </span>
+            <span className="panel-bar-title">04 · Route String Decoder &amp; MCDU Approach Tip (IAF)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className="tag tag-muted">{ofp.routeTokens.length} TOKENS</span>
             <button type="button" className="btn btn-sm" onClick={handleCopyRoute}>
               {copiedRoute ? <Check size={13} color="var(--ok)" /> : <Copy size={13} />}
-              {copiedRoute ? tr(lang, 'Kopiert', 'Copied') : tr(lang, 'Route kopieren', 'Copy Route')}
+              {copiedRoute ? 'Copied' : 'Copy Route'}
             </button>
           </div>
         </div>
@@ -256,7 +192,9 @@ export function RouteNavlogView({
                 className={`route-token kind-${tok.kind} ${idx === selectedTokenIdx ? 'is-active' : ''}`}
                 onClick={() => setSelectedTokenIdx(idx)}
               >
-                <span className="route-token-kind">{tok.kind === 'speed_level' ? 'SPD/FL' : tok.kind.toUpperCase()}</span>
+                <span className="route-token-kind">
+                  {tok.kind === 'speed_level' ? 'SPD/FL' : tok.kind.toUpperCase()}
+                </span>
                 <span className="route-token-raw mono">{tok.raw}</span>
               </button>
             ))}
@@ -272,14 +210,22 @@ export function RouteNavlogView({
             </div>
           )}
 
-          {/* Golden IAF / MCDU Tip (Page 18 of FSC PDF) */}
+          {/* Golden IAF / MCDU Tip */}
           {ofp.iafCandidate && (
             <div className="iaf-callout">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Navigation size={15} color="var(--ok)" />
                   <strong style={{ color: 'var(--text)' }}>
-                    {tr(lang, 'Goldener FMC/MCDU-Praxistipp · Erkannter IAF (Initial Approach Fix)', 'Golden FMC/MCDU Tip · Detected IAF (Initial Approach Fix)')}
+                    Golden FMC/MCDU Tip · Detected IAF (Initial Approach Fix)
                   </strong>
                 </div>
                 <span className="tag tag-ok mono">
@@ -287,11 +233,9 @@ export function RouteNavlogView({
                 </span>
               </div>
               <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--text-2)' }}>
-                {tr(
-                  lang,
-                  `Der letzte Wegpunkt vor ${ofp.destination.icao} im Navlog ist ${ofp.iafCandidate.ident}. Genau dieser Punkt ist dein Initial Approach Fix (VIA / Transition) in der MCDU/FMC — so vermeidest du Discontinuities zwischen der STAR (${ofp.iafCandidate.starIdent}) und dem Endanflug auf Bahn ${ofp.iafCandidate.runway}.`,
-                  `The final fix before ${ofp.destination.icao} in the navlog is ${ofp.iafCandidate.ident}. Select it as your VIA / Transition in the MCDU/FMC to connect the STAR (${ofp.iafCandidate.starIdent}) cleanly to Runway ${ofp.iafCandidate.runway} without route discontinuities.`
-                )}
+                The final fix before {ofp.destination.icao} in the navlog is {ofp.iafCandidate.ident}. Select it as
+                your VIA / Transition in the MCDU/FMC to connect the STAR ({ofp.iafCandidate.starIdent}) cleanly to
+                Runway {ofp.iafCandidate.runway} without route discontinuities.
               </p>
             </div>
           )}
@@ -304,7 +248,7 @@ export function RouteNavlogView({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Gauge size={15} color="var(--accent)" />
             <span className="panel-bar-title">
-              08–10 · {tr(lang, 'Interaktives Navlog, FIR-Grenzen & Enroute Fuel-Monitor', 'Interactive Navlog, FIR Crossings & Enroute Fuel Monitor')}
+              08–10 · Interactive Navlog, FIR Crossings &amp; Enroute Fuel Monitor
             </span>
           </div>
 
@@ -318,9 +262,7 @@ export function RouteNavlogView({
                   className={`seg-btn ${phaseFilter === ph ? 'active' : ''}`}
                   onClick={() => setPhaseFilter(ph)}
                 >
-                  {ph === 'ALL'
-                    ? tr(lang, `Alle (${ofp.navlog.length})`, `All (${ofp.navlog.length})`)
-                    : ph}
+                  {ph === 'ALL' ? `All (${ofp.navlog.length})` : ph}
                 </button>
               ))}
             </div>
@@ -346,10 +288,19 @@ export function RouteNavlogView({
 
         {/* Clickable Column Decoder Bar (in Decode mode) */}
         {isDecode && (
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)', background: 'var(--bg-inset)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
+            style={{
+              padding: '12px 16px',
+              borderBottom: '1px solid var(--line)',
+              background: 'var(--bg-inset)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <span className="k-label" style={{ marginRight: 6 }}>
-                {tr(lang, 'SPALTEN-DECODER:', 'COLUMN DECODER:')}
+                COLUMN DECODER:
               </span>
               {(Object.keys(colLegend) as NavColTopic[]).map((k) => (
                 <button
@@ -394,7 +345,8 @@ export function RouteNavlogView({
                 const chk = checks[rowKey] || { atoUtc: '', actualFobTon: '' };
                 const eto = addMinutesToUtc(effectiveAtot, fix.accMin);
                 const timeDelta = chk.atoUtc.length === 4 ? diffUtcMinutes(chk.atoUtc, eto) : null;
-                const parsedFob = chk.actualFobTon.trim() !== '' ? Number(chk.actualFobTon.replace(',', '.')) : null;
+                const parsedFob =
+                  chk.actualFobTon.trim() !== '' ? Number(chk.actualFobTon.replace(',', '.')) : null;
                 const fuelDelta =
                   parsedFob !== null && Number.isFinite(parsedFob)
                     ? Number((parsedFob - fix.remFuelTon).toFixed(1))
@@ -423,11 +375,8 @@ export function RouteNavlogView({
                       <div className="k-note mono" style={{ fontSize: 11 }}>
                         {fix.airway}
                         {fix.firBoundary && (
-                          <span
-                            className="fir-chip"
-                            title={decodeFirCode(fix.firBoundary, lang)}
-                          >
-                            FIR {fix.firBoundary} · {decodeFirCode(fix.firBoundary, lang).split(' ')[0]}
+                          <span className="fir-chip" title={decodeFirCode(fix.firBoundary)}>
+                            FIR {fix.firBoundary} · {decodeFirCode(fix.firBoundary).split(' ')[0]}
                           </span>
                         )}
                       </div>
@@ -459,14 +408,14 @@ export function RouteNavlogView({
 
                     <td className="num mono">
                       <div>
-                        <strong>{fix.flDisplay === 'CLB' || fix.flDisplay === 'DSC' ? fix.flDisplay : `FL${fix.flDisplay}`}</strong>{' '}
+                        <strong>
+                          {fix.flDisplay === 'CLB' || fix.flDisplay === 'DSC'
+                            ? fix.flDisplay
+                            : `FL${fix.flDisplay}`}
+                        </strong>{' '}
                         <span
                           className={fix.tempIsIsaDev ? 'temp-isa-badge' : 'temp-oat-badge'}
-                          title={
-                            fix.tempIsIsaDev
-                              ? tr(lang, 'ISA-Abweichung', 'ISA Deviation')
-                              : tr(lang, 'Echte Außentemperatur (OAT)', 'Actual OAT')
-                          }
+                          title={fix.tempIsIsaDev ? 'ISA Deviation' : 'Actual OAT'}
                         >
                           {fix.tempDisplay}
                         </span>
@@ -555,7 +504,7 @@ export function RouteNavlogView({
                         >
                           {fuelLeakWarn && <AlertTriangle size={11} />}
                           {fuelDelta >= 0 ? `+${fuelDelta.toFixed(1)} t` : `${fuelDelta.toFixed(1)} t`}
-                          {fuelLeakWarn && tr(lang, ' · HOHER VERBRAUCH!', ' · HIGH BURN!')}
+                          {fuelLeakWarn && ' · HIGH BURN!'}
                         </div>
                       )}
                     </td>
@@ -572,9 +521,7 @@ export function RouteNavlogView({
         <div className="panel-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Thermometer size={15} color="var(--accent)" />
-            <span className="panel-bar-title">
-              09 · {tr(lang, 'Interaktiver ISA- & Tropopausen-Rechner', 'Interactive ISA & Tropopause Calculator')}
-            </span>
+            <span className="panel-bar-title">09 · Interactive ISA &amp; Tropopause Calculator</span>
           </div>
           <span className="tag tag-muted mono">ISA = 15 − 2 × (FL ÷ 10)</span>
         </div>
@@ -583,7 +530,7 @@ export function RouteNavlogView({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="field">
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="field-label">{tr(lang, 'Flugfläche (FL)', 'Flight Level (FL)')}</span>
+                <span className="field-label">Flight Level (FL)</span>
                 <span className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>
                   FL{isaFl} ({(isaFl * 100).toLocaleString()} ft)
                 </span>
@@ -601,7 +548,7 @@ export function RouteNavlogView({
 
             <div className="field">
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span className="field-label">{tr(lang, 'Gemessene OAT (°C)', 'Actual OAT (°C)')}</span>
+                <span className="field-label">Actual OAT (°C)</span>
                 <span className="mono" style={{ fontWeight: 700 }}>
                   {isaOat} °C
                 </span>
@@ -641,8 +588,8 @@ export function RouteNavlogView({
               </span>
               <span className="k-note">
                 {isaDeviation >= 0
-                  ? tr(lang, `OFP-Code: P${String(isaDeviation).padStart(2, '0')}`, `OFP code: P${String(isaDeviation).padStart(2, '0')}`)
-                  : tr(lang, `OFP-Code: M${String(Math.abs(isaDeviation)).padStart(2, '0')}`, `OFP code: M${String(Math.abs(isaDeviation)).padStart(2, '0')}`)}
+                  ? `OFP code: P${String(isaDeviation).padStart(2, '0')}`
+                  : `OFP code: M${String(Math.abs(isaDeviation)).padStart(2, '0')}`}
               </span>
             </div>
             <div className="mini-stat-box">
@@ -650,10 +597,10 @@ export function RouteNavlogView({
               <span className="k-value mono">TP FL{typicalTp}</span>
               <span className="k-note">
                 {isaFl < typicalTp - 20
-                  ? tr(lang, 'Troposphäre (Wetter)', 'Troposphere (wx)')
+                  ? 'Troposphere (wx)'
                   : Math.abs(isaFl - typicalTp) <= 20
-                  ? tr(lang, 'Nahe TP (CAT-Zone)', 'Near TP (CAT zone)')
-                  : tr(lang, 'Stratosphäre (ruhig)', 'Stratosphere (smooth)')}
+                  ? 'Near TP (CAT zone)'
+                  : 'Stratosphere (smooth)'}
               </span>
             </div>
           </div>

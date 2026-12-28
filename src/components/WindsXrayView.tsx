@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, Copy, FileText, Search, Wind } from 'lucide-react';
-import type { AppLang, AppMode, DecodedOfp, OfpNavTab } from '../types/ofp';
-import { tr } from '../data/aviationDecoders';
+import type { AppMode, DecodedOfp, OfpNavTab } from '../types/ofp';
 import { copyTextToClipboard } from '../engine/ofpApi';
 
 interface WindsXrayViewProps {
   ofp: DecodedOfp;
-  lang: AppLang;
   mode: AppMode;
   onJumpTab: (tab: OfpNavTab) => void;
 }
 
-export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps) {
+export function WindsXrayView({ ofp, mode, onJumpTab }: WindsXrayViewProps) {
   const isDecode = mode === 'decode';
   const [copiedWinds, setCopiedWinds] = useState(false);
   const [copiedRaw, setCopiedRaw] = useState(false);
@@ -52,20 +50,18 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Wind Information Matrix (Page 24 of FSC PDF) */}
+      {/* Wind Information Matrix */}
       <section className="panel">
         <div className="panel-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Wind size={15} color="var(--accent)" />
-            <span className="panel-bar-title">
-              {tr(lang, 'Höhenwind-Matrix (Wind Information · Climb / Cruise / Descent)', 'Upper Winds Matrix (Climb / Cruise / Descent)')}
-            </span>
+            <span className="panel-bar-title">Upper Winds Matrix (Climb / Cruise / Descent)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className="tag tag-warn">JET ≥ 70 KT</span>
             <button type="button" className="btn btn-sm" onClick={handleCopyCruiseWinds}>
               {copiedWinds ? <Check size={13} color="var(--ok)" /> : <Copy size={13} />}
-              {copiedWinds ? tr(lang, 'Kopiert', 'Copied') : tr(lang, 'Cruise-Winde kopieren', 'Copy Cruise Winds')}
+              {copiedWinds ? 'Copied' : 'Copy Cruise Winds'}
             </button>
           </div>
         </div>
@@ -121,15 +117,12 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
             <div className="explain-box">
               <BookOpen size={15} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong>
-                  {tr(lang, 'Warum diese Wind-Tabelle für Step Climbs & FMC so wertvoll ist', 'Why This Wind Matrix Matters for Step Climbs & FMC Entry')}
-                </strong>
+                <strong>Why This Wind Matrix Matters for Step Climbs &amp; FMC Entry</strong>
                 <p>
-                  {tr(
-                    lang,
-                    `Die markierte Zeile (FL${ofp.initFl}) ist deine geplante Reiseflughöhe. Steht über oder unter dir ein deutlich günstigerer Wind (z. B. weniger Gegenwind oder stärkerer Rückenwind bei Jetstreams ≥ 70 kt), kannst du bei ATC frühzeitig einen Step Climb oder ein tieferes Level anfragen — und die Werte per „Cruise-Winde kopieren“ direkt in dein FMC/MCDU übernehmen.`,
-                    `The highlighted row (FL${ofp.initFl}) is your planned cruise level. If a level above or below shows significantly less headwind or stronger tailwind (jetstreams ≥ 70 kt flagged amber), request an early step climb or lower level from ATC — and copy the values directly into your FMC/MCDU.`
-                  )}
+                  The highlighted row (FL{ofp.initFl}) is your planned cruise level. If a level above or below
+                  shows significantly less headwind or stronger tailwind (jetstreams ≥ 70 kt flagged amber),
+                  request an early step climb or lower level from ATC — and copy the values directly into your
+                  FMC/MCDU.
                 </p>
               </div>
             </div>
@@ -142,9 +135,7 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
         <div className="panel-bar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FileText size={15} color="var(--accent)" />
-            <span className="panel-bar-title">
-              {tr(lang, 'Original-OFP „X-Ray View“ & Kapitel-Sprungmarken', 'Original OFP “X-Ray View” & Section Jump Links')}
-            </span>
+            <span className="panel-bar-title">Original OFP “X-Ray View” &amp; Section Jump Links</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -153,7 +144,7 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
               <input
                 type="text"
                 className="xray-search-input mono"
-                placeholder={tr(lang, 'Im OFP suchen (z. B. UNDL, MORA)...', 'Search OFP (e.g. UNDL, MORA)...')}
+                placeholder="Search OFP (e.g. UNDL, MORA)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -165,7 +156,7 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
             </div>
             <button type="button" className="btn btn-sm" onClick={handleCopyRaw}>
               {copiedRaw ? <Check size={13} color="var(--ok)" /> : <Copy size={13} />}
-              {copiedRaw ? tr(lang, 'Kopiert', 'Copied') : tr(lang, 'OFP kopieren', 'Copy OFP')}
+              {copiedRaw ? 'Copied' : 'Copy OFP'}
             </button>
           </div>
         </div>
@@ -182,15 +173,15 @@ export function WindsXrayView({ ofp, lang, mode, onJumpTab }: WindsXrayViewProps
             flexWrap: 'wrap',
           }}
         >
-          <span className="k-label">{tr(lang, 'KAPITEL ÖFFNEN:', 'JUMP TO DECODER:')}</span>
+          <span className="k-label">JUMP TO DECODER:</span>
           <button type="button" className="pill-btn" onClick={() => onJumpTab('flight')}>
-            01–02 Flight & Distances
+            01–02 Flight &amp; Distances
           </button>
           <button type="button" className="pill-btn" onClick={() => onJumpTab('weights')}>
-            03–07 Weights, Fuel & Alternate
+            03–07 Weights, Fuel &amp; Alternate
           </button>
           <button type="button" className="pill-btn" onClick={() => onJumpTab('navlog')}>
-            04 / 08–10 Route & Navlog
+            04 / 08–10 Route &amp; Navlog
           </button>
           <button type="button" className="pill-btn" onClick={() => onJumpTab('fpl')}>
             11 ATC Flight Plan

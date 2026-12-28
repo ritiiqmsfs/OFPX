@@ -17,7 +17,7 @@
 - **03 · Route & Navlog**: Clickable Route String Token Decoder, automatic **Initial Approach Fix (IAF)** detection for MCDU/FMC transition entry, interactive 2-line Navlog with FIR boundary badges, column decoder (`MORA`, `AVTT`, `W/V`, `TMP` ISA-Dev vs. OAT, `TP`), **Live Enroute Progress & Fuel-Leak Monitor** (`ATOT → ETO/ATO/FOB`), and interactive **ISA & Tropopause Calculator**.
 - **04 · ATC FPL**: Full raw `(FPL-...)` telegram with 1-click copy, AFTN address decoder, ICAO Fields 7–16 (`10a` Equipment & `10b` Surveillance chips), and Field 18 (`PBN/`, `DOF/`, `REG/`, `EET/` FIR crossing timeline).
 - **05 · Winds & X-Ray**: Upper Winds Matrix (`CLIMB` / Cruise Fixes / `DESCENT`, jetstream highlighting `≥ 70 kt`, 1-click Copy Cruise Winds) and the searchable **Original OFP X-Ray View**.
-- **DE / EN & Decode / Flight Modes**: Instant bilingual explanations (German & English) while keeping authentic ICAO aviation codes intact, plus compact Flight mode, Dark & Bright themes, true-centered operator airline logo, and native Display Auto-Scaler.
+- **Decode & Flight Modes**: Switch instantly between detailed cockpit explanations (`Decode`) and compact flight-deck view (`Flight`), with Dark & Bright themes, true-centered operator airline logo, and native Display Auto-Scaler.
 - **Silent Auto-Updates**: Automatic background update check & install via GitHub Releases.
 
 ## Security & Architecture

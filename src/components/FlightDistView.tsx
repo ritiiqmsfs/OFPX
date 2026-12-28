@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { BookOpen, Compass, Info, PlaneTakeoff, Wind } from 'lucide-react';
-import type { AppLang, AppMode, DecodedOfp } from '../types/ofp';
-import { formatHhmm, tr } from '../data/aviationDecoders';
+import type { AppMode, DecodedOfp } from '../types/ofp';
+import { formatHhmm } from '../data/aviationDecoders';
 
 interface FlightDistViewProps {
   ofp: DecodedOfp;
-  lang: AppLang;
   mode: AppMode;
 }
 
@@ -14,7 +13,7 @@ function formatWindComp(kt: number): string {
   return kt < 0 ? `M${abs}` : `P${abs}`;
 }
 
-export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
+export function FlightDistView({ ofp, mode }: FlightDistViewProps) {
   const [selectedIdTopic, setSelectedIdTopic] = useState<'iata' | 'icao' | 'reg'>('iata');
   const isDecode = mode === 'decode';
   const d = ofp.distances;
@@ -51,7 +50,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
                   ? 'SIMBRIEF LIVE OFP'
                   : ofp.source === 'json'
                   ? 'IMPORTED JSON'
-                  : tr(lang, 'BEISPIEL-OFP (FSC PDF)', 'SAMPLE OFP (PDF REF)')}
+                  : 'SAMPLE OFP (REFERENCE)'}
               </span>
               <span className="tag tag-muted">{ofp.flightDateLabel}</span>
             </div>
@@ -135,7 +134,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <PlaneTakeoff size={15} color="var(--accent)" />
             <span className="panel-bar-title">
-              01 · {tr(lang, 'Flug, drei Identitäten & Kommunikation', 'Flight, Three Identities & Dispatch')}
+              01 · Flight, Three Identities &amp; Dispatch
             </span>
           </div>
           <span className="tag tag-muted">
@@ -151,15 +150,11 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           >
             <div className="decode-card-head">
               <span className="k-label">IATA FLIGHT NO.</span>
-              <span className="tag tag-accent">{tr(lang, 'PAX / HANDLING', 'PAX / HANDLING')}</span>
+              <span className="tag tag-accent">PAX / HANDLING</span>
             </div>
             <div className="decode-card-val mono">{ofp.iataFlightNumber}</div>
             <div className="k-note">
-              {tr(
-                lang,
-                `Ticket, Gate-Anzeige, Boarding & Handling-Partner (2-stelliger Code: ${ofp.airlineIata})`,
-                `Tickets, gate displays, boarding & ground handling (2-letter IATA code: ${ofp.airlineIata})`
-              )}
+              Tickets, gate displays, boarding &amp; ground handling (2-letter IATA code: {ofp.airlineIata})
             </div>
           </button>
 
@@ -170,15 +165,11 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           >
             <div className="decode-card-head">
               <span className="k-label">ICAO CALLSIGN</span>
-              <span className="tag tag-ok">{tr(lang, 'NUR ATC-FUNK', 'ATC RADIO ONLY')}</span>
+              <span className="tag tag-ok">ATC RADIO ONLY</span>
             </div>
             <div className="decode-card-val mono">{ofp.icaoCallsign}</div>
             <div className="k-note">
-              {tr(
-                lang,
-                `Ausschließlich Funkverkehr mit der Flugsicherung (3-stelliger Code: ${ofp.airlineIcao})`,
-                `Used exclusively for Air Traffic Control radio comms (3-letter ICAO code: ${ofp.airlineIcao})`
-              )}
+              Used exclusively for Air Traffic Control radio comms (3-letter ICAO code: {ofp.airlineIcao})
             </div>
           </button>
 
@@ -189,17 +180,13 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           >
             <div className="decode-card-head">
               <span className="k-label">REGISTRATION / TYPE</span>
-              <span className="tag tag-warn">{tr(lang, 'TANKDIENST / TECHNIK', 'FUEL / TECH')}</span>
+              <span className="tag tag-warn">FUEL / TECH</span>
             </div>
             <div className="decode-card-val mono">
               {ofp.registration} / {ofp.aircraftIcao}
             </div>
             <div className="k-note">
-              {tr(
-                lang,
-                'Bleibt am Flugzeug (Tail/Tragfläche) — zwingend für Tankbestellung & Wartung',
-                'Painted on tail & wings — essential for refuelers and maintenance engineers'
-              )}
+              Painted on tail &amp; wings — essential for refuelers and maintenance engineers
             </div>
           </button>
         </div>
@@ -210,55 +197,36 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {selectedIdTopic === 'iata' && (
                 <>
-                  <strong>
-                    {tr(
-                      lang,
-                      `Warum IATA (${ofp.iataFlightNumber}) statt Callsign im Terminal?`,
-                      `Why IATA (${ofp.iataFlightNumber}) instead of Callsign at the terminal?`
-                    )}
-                  </strong>
+                  <strong>Why IATA ({ofp.iataFlightNumber}) instead of Callsign at the terminal?</strong>
                   <p>
-                    {tr(
-                      lang,
-                      `Passagiere, Boarding-Personal und Handling-Partner kennen nur die 2-stellige IATA-Nummer (${ofp.iataFlightNumber}) und 3-stellige Flughafencodes (${ofp.origin.iata}–${ofp.destination.iata}). Weltweit zählt im Cockpit ausschließlich UTC (Z) — Lokalzeit wird nur im Kontakt mit Passagieren verwendet.`,
-                      `Passengers, gate agents, and ground handling only recognize the 2-letter IATA number (${ofp.iataFlightNumber}) and 3-letter airport codes (${ofp.origin.iata}–${ofp.destination.iata}). Inside the cockpit, aviation runs strictly on UTC (Z) — local time is only for passengers.`
-                    )}
+                    Passengers, gate agents, and ground handling only recognize the 2-letter IATA number (
+                    {ofp.iataFlightNumber}) and 3-letter airport codes ({ofp.origin.iata}–{ofp.destination.iata}).
+                    Inside the cockpit, aviation runs strictly on UTC (Z) — local time is only for passengers.
                   </p>
                 </>
               )}
               {selectedIdTopic === 'icao' && (
                 <>
                   <strong>
-                    {tr(
-                      lang,
-                      `ICAO-Rufzeichen (${ofp.icaoCallsign}) & OFP-Revision (${ofp.ofpRevision})`,
-                      `ICAO Callsign (${ofp.icaoCallsign}) & OFP Revision (${ofp.ofpRevision})`
-                    )}
+                    ICAO Callsign ({ofp.icaoCallsign}) &amp; OFP Revision ({ofp.ofpRevision})
                   </strong>
                   <p>
-                    {tr(
-                      lang,
-                      `Alphanumerische Callsigns wie ${ofp.icaoCallsign} verhindern Verwechslungen im Funk („Callsign Confusion“) und sind nur Piloten & ATC bekannt. Die Revisionsnummer (${ofp.ofpRevision}) stellt sicher, dass Crew und Dispatch bei Wetter- oder Flugzeugwechsel über exakt denselben Rechenstand sprechen. SELCAL (${ofp.selcal}) löst im Cockpit ein Signal aus, wenn eine Bodenfunkstelle gezielt über HF/VHF ruft.`,
-                      `Alphanumeric callsigns like ${ofp.icaoCallsign} prevent radio callsign confusion and are known only to pilots and ATC. The OFP revision (${ofp.ofpRevision}) guarantees crew and dispatch reference the exact same calculation if weather or tail swaps occur. SELCAL (${ofp.selcal}) alerts the flight deck when ground stations hail the aircraft on HF/VHF.`
-                    )}
+                    Alphanumeric callsigns like {ofp.icaoCallsign} prevent radio callsign confusion and are known
+                    only to pilots and ATC. The OFP revision ({ofp.ofpRevision}) guarantees crew and dispatch
+                    reference the exact same calculation if weather or tail swaps occur. SELCAL ({ofp.selcal})
+                    alerts the flight deck when ground stations hail the aircraft on HF/VHF.
                   </p>
                 </>
               )}
               {selectedIdTopic === 'reg' && (
                 <>
                   <strong>
-                    {tr(
-                      lang,
-                      `Registrierung (${ofp.registration}) — Warum der Tankwagen keine Flugnummer kennt`,
-                      `Registration (${ofp.registration}) — Why refuelers ignore flight numbers`
-                    )}
+                    Registration ({ofp.registration}) — Why refuelers ignore flight numbers
                   </strong>
                   <p>
-                    {tr(
-                      lang,
-                      `Auf dem Rumpf steht keine Flugnummer, sondern nur ${ofp.registration}. Wenn du ${ofp.fuel.blockFuel.toLocaleString()} ${ofp.fuel.unit} Kerosin bestellst, nennst du dem Tankdienst immer die Registrierung, damit der Sprit im richtigen Flugzeug landet — genauso in der Kommunikation mit der Technik.`,
-                      `Flight numbers are never painted on the fuselage — only ${ofp.registration}. When ordering ${ofp.fuel.blockFuel.toLocaleString()} ${ofp.fuel.unit} of Jet-A1, always quote the registration so fuel goes into the right aircraft. Same rule applies when calling maintenance.`
-                    )}
+                    Flight numbers are never painted on the fuselage — only {ofp.registration}. When ordering{' '}
+                    {ofp.fuel.blockFuel.toLocaleString()} {ofp.fuel.unit} of Jet-A1, always quote the registration
+                    so fuel goes into the right aircraft. Same rule applies when calling maintenance.
                   </p>
                 </>
               )}
@@ -273,15 +241,15 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Compass size={15} color="var(--accent)" />
             <span className="panel-bar-title">
-              01 · {tr(lang, 'Flugplätze, Landing Elevation & Take-off Alternate', 'Airports, Landing Elevation & Take-off Alternate')}
+              01 · Airports, Landing Elevation &amp; Take-off Alternate
             </span>
           </div>
           <span className={`tag ${ofp.takeoffAlternate || !isLowVisOrigin ? 'tag-ok' : 'tag-warn'}`}>
             {ofp.takeoffAlternate
               ? `TKOF ALT: ${ofp.takeoffAlternate}`
               : isLowVisOrigin
-              ? tr(lang, 'TKOF ALT PRÜFEN (LOW VIS)', 'CHECK TKOF ALT (LOW VIS)')
-              : tr(lang, 'KEIN TKOF ALT ERFORDERLICH', 'NO TKOF ALT REQUIRED')}
+              ? 'CHECK TKOF ALT (LOW VIS)'
+              : 'NO TKOF ALT REQUIRED'}
           </span>
         </div>
 
@@ -302,11 +270,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               RWY {ofp.destination.plannedRunway} · {ofp.destination.elevationFt} FT
             </span>
             <span className="k-note">
-              {tr(
-                lang,
-                `Landing Elev ${ofp.destination.elevationFt} ft (Druckkabine)`,
-                `Landing Elev ${ofp.destination.elevationFt} ft (pressurization)`
-              )}
+              Landing Elev {ofp.destination.elevationFt} ft (pressurization)
             </span>
           </div>
 
@@ -316,7 +280,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               {altn ? `RWY ${altn.runway} · ${altn.distanceNm} NM` : '—'}
             </span>
             <span className="k-note">
-              {altn ? `${altn.name} · FL${altn.flightLevel}` : tr(lang, 'Kein Alternate', 'No alternate')}
+              {altn ? `${altn.name} · FL${altn.flightLevel}` : 'No alternate'}
             </span>
           </div>
 
@@ -332,14 +296,10 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
                   : 'var(--text-2)',
               }}
             >
-              {ofp.takeoffAlternate || tr(lang, 'NICHT GESETZT', 'NONE FILED')}
+              {ofp.takeoffAlternate || 'NONE FILED'}
             </span>
             <span className="k-note">
-              {tr(
-                lang,
-                'Pflicht wenn DEP < Landeminima (CAT I OEI) oder Rückkehr blockiert',
-                'Required if DEP < landing minima (CAT I OEI) or return impossible'
-              )}
+              Required if DEP &lt; landing minima (CAT I OEI) or return impossible
             </span>
           </div>
         </div>
@@ -348,19 +308,13 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           <div className="explain-box" style={{ margin: 16 }}>
             <Info size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong>
-                {tr(
-                  lang,
-                  'Praxiswissen: Landing Elevation & Take-off Alternate Regel',
-                  'Cockpit Note: Landing Elevation & Take-off Alternate Rule'
-                )}
-              </strong>
+              <strong>Cockpit Note: Landing Elevation &amp; Take-off Alternate Rule</strong>
               <p>
-                {tr(
-                  lang,
-                  `1) ELEV (${ofp.destination.elevationFt} ft für ${ofp.destination.icao}): Falls die Kabinendrucksteuerung die Landing Elevation nicht automatisch aus dem FMS übernimmt, steht der Wert direkt hier im OFP — ohne Karten wälzen. 2) TKOF ALT: Da man beim Start immer mit einem Triebwerksausfall (OEI) rechnet, ist ein Startausweichflugplatz Pflicht, sobald das Wetter am Startplatz unter dem für OEI zulässigen Landeminimum liegt (z. B. CAT II/III ohne OEI-Autoland → TKOF ALT mit mindestens CAT I nötig) oder Performance/Hindernisse eine Rückkehr ausschließen.`,
-                  `1) ELEV (${ofp.destination.elevationFt} ft at ${ofp.destination.icao}): If cabin pressurization cannot read Landing Elevation automatically from the FMS, pull it straight from the OFP header. 2) TKOF ALT: Because every takeoff assumes an engine failure (OEI), a Take-off Alternate is legally mandatory whenever origin weather is below OEI landing minima (e.g. CAT II/III without OEI autoland → need CAT I+ alternate) or terrain/performance prevents immediate return.`
-                )}
+                1) ELEV ({ofp.destination.elevationFt} ft at {ofp.destination.icao}): If cabin pressurization
+                cannot read Landing Elevation automatically from the FMS, pull it straight from the OFP header.
+                2) TKOF ALT: Because every takeoff assumes an engine failure (OEI), a Take-off Alternate is
+                legally mandatory whenever origin weather is below OEI landing minima (e.g. CAT II/III without
+                OEI autoland → need CAT I+ alternate) or terrain/performance prevents immediate return.
               </p>
             </div>
           </div>
@@ -373,7 +327,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Wind size={15} color="var(--accent)" />
             <span className="panel-bar-title">
-              02 · {tr(lang, 'Geschwindigkeit, Höhe & die drei Entfernungen', 'Speed, Cruise Level & The Three Distances')}
+              02 · Speed, Cruise Level &amp; The Three Distances
             </span>
           </div>
           <span className="tag tag-accent">
@@ -388,11 +342,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               CI {ofp.costIndex} · {ofp.speedProfile}
             </span>
             <span className="k-note">
-              {tr(
-                lang,
-                'Gewichtung Zeitkosten vs. Spritkosten (niedrig = sparsam, hoch = schnell)',
-                'Time cost vs. fuel cost ratio (low = fuel saving, high = faster cruise)'
-              )}
+              Time cost vs. fuel cost ratio (low = fuel saving, high = faster cruise)
             </span>
           </div>
 
@@ -403,11 +353,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               {ofp.perfFactorPct.toFixed(1)}%
             </span>
             <span className="k-note">
-              {tr(
-                lang,
-                'Aerodynamische Flottenabweichung (Mehrverbrauch eingepreist)',
-                'Airframe drag/burn factor vs. fleet baseline (degradation factored in)'
-              )}
+              Airframe drag/burn factor vs. fleet baseline (degradation factored in)
             </span>
           </div>
 
@@ -417,11 +363,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               FL{ofp.initFl} / {ofp.initOatC < 0 ? `M${Math.abs(ofp.initOatC)}` : `P${ofp.initOatC}`}
             </span>
             <span className="k-note">
-              {tr(
-                lang,
-                `Erste Reiseflughöhe FL${ofp.initFl}, erwartete OAT ${ofp.initOatC} °C`,
-                `Initial cruise FL${ofp.initFl}, forecast OAT ${ofp.initOatC} °C`
-              )}
+              Initial cruise FL{ofp.initFl}, forecast OAT {ofp.initOatC} °C
             </span>
           </div>
 
@@ -432,30 +374,33 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
               style={{ color: d.avgWindCompKt < 0 ? 'var(--warn)' : 'var(--ok)' }}
             >
               {formatWindComp(d.avgWindCompKt)} ({Math.abs(d.avgWindCompKt)} kt{' '}
-              {d.avgWindCompKt < 0
-                ? tr(lang, 'Gegenwind', 'Headwind')
-                : tr(lang, 'Rückenwind', 'Tailwind')}
-              )
+              {d.avgWindCompKt < 0 ? 'Headwind' : 'Tailwind'})
             </span>
-            <span className="k-note">
-              {tr(
-                lang,
-                'M = Minus (Gegenwind) · P = Plus (Rückenwind)',
-                'M = Minus (Headwind) · P = Plus (Tailwind)'
-              )}
-            </span>
+            <span className="k-note">M = Minus (Headwind) · P = Plus (Tailwind)</span>
           </div>
         </div>
 
         {/* Visual 3-Distance Comparison Bars */}
-        <div style={{ padding: 16, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <div
+          style={{
+            padding: 16,
+            borderTop: '1px solid var(--line)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+            }}
+          >
             <strong style={{ fontSize: 'var(--fs-md)' }}>
-              {tr(
-                lang,
-                '3 Entfernungen für denselben Flug — Warum die Zahlen unterschiedlich sind',
-                '3 Distances for the Same Flight — Why Each Number Differs'
-              )}
+              3 Distances for the Same Flight — Why Each Number Differs
             </strong>
             <span className="mono" style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>
               NAM = NM × (TAS ÷ GS)
@@ -468,9 +413,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
                 <span className="mono" style={{ fontWeight: 700, color: 'var(--text)' }}>
                   TTL G/C DIST
                 </span>
-                <span className="k-note">
-                  {tr(lang, 'Großkreisentfernung (direkte Luftlinie)', 'Great Circle Distance (direct shortest path)')}
-                </span>
+                <span className="k-note">Great Circle Distance (direct shortest path)</span>
               </div>
               <div className="dist-bar-track">
                 <div
@@ -487,11 +430,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
                   TTL F/P DIST
                 </span>
                 <span className="k-note">
-                  {tr(
-                    lang,
-                    `Geplanter Flugweg (+${d.routeOverheadNm} NM / +${d.routeOverheadPct}% länger als Luftlinie)`,
-                    `Planned Flight Plan Route (+${d.routeOverheadNm} NM / +${d.routeOverheadPct}% over Great Circle)`
-                  )}
+                  Planned Flight Plan Route (+{d.routeOverheadNm} NM / +{d.routeOverheadPct}% over Great Circle)
                 </span>
               </div>
               <div className="dist-bar-track">
@@ -507,21 +446,16 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
 
             <div className="dist-bar-row">
               <div className="dist-bar-meta">
-                <span className="mono" style={{ fontWeight: 700, color: d.avgWindCompKt < 0 ? 'var(--warn)' : 'var(--ok)' }}>
+                <span
+                  className="mono"
+                  style={{ fontWeight: 700, color: d.avgWindCompKt < 0 ? 'var(--warn)' : 'var(--ok)' }}
+                >
                   TTL ADIST (NAM)
                 </span>
                 <span className="k-note">
                   {d.avgWindCompKt < 0
-                    ? tr(
-                        lang,
-                        'Nautical Air Miles — Gegenwind zwingt dich durch mehr Luftmasse zu fliegen („gegen den Strom“)',
-                        'Nautical Air Miles — headwind forces you to fly through more air mass (“swimming upstream”)'
-                      )
-                    : tr(
-                        lang,
-                        'Nautical Air Miles — Rückenwind trägt dich durch eine kürzere Luftstrecke („mit dem Strom“)',
-                        'Nautical Air Miles — tailwind carries you through less air distance (“swimming downstream”)'
-                      )}
+                    ? 'Nautical Air Miles — headwind forces you to fly through more air mass (“swimming upstream”)'
+                    : 'Nautical Air Miles — tailwind carries you through less air distance (“swimming downstream”)'}
                 </span>
               </div>
               <div className="dist-bar-track">
@@ -543,15 +477,13 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
             <div className="explain-box">
               <BookOpen size={16} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong>
-                  {tr(lang, 'Live-Prüfrechnung für deinen Flug:', 'Live Verification Math for Your Flight:')}
-                </strong>
+                <strong>Live Verification Math for Your Flight:</strong>
                 <p className="mono" style={{ fontSize: 'var(--fs-sm)', marginTop: 4 }}>
-                  {d.flightPlanNm.toLocaleString()} NM{' '}
-                  {d.avgWindCompKt < 0 ? '+' : '−'} {Math.abs(d.avgWindCompKt)} kt ×{' '}
-                  {flightHours.toFixed(1)} h ≈ <strong>{namCheckWind.toLocaleString()} NAM</strong>{' '}
-                  &nbsp;|&nbsp; {d.flightPlanNm.toLocaleString()} × ({d.avgTasKt} TAS ÷ {d.avgGsKt}{' '}
-                  GS) ≈ <strong>{namCheckTasGs.toLocaleString()} NAM</strong>{' '}
+                  {d.flightPlanNm.toLocaleString()} NM {d.avgWindCompKt < 0 ? '+' : '−'}{' '}
+                  {Math.abs(d.avgWindCompKt)} kt × {flightHours.toFixed(1)} h ≈{' '}
+                  <strong>{namCheckWind.toLocaleString()} NAM</strong> &nbsp;|&nbsp;{' '}
+                  {d.flightPlanNm.toLocaleString()} × ({d.avgTasKt} TAS ÷ {d.avgGsKt} GS) ≈{' '}
+                  <strong>{namCheckTasGs.toLocaleString()} NAM</strong>{' '}
                   <span style={{ color: 'var(--text-3)' }}>
                     (OFP: {d.airDistanceNam.toLocaleString()} NAM)
                   </span>
