@@ -44,7 +44,7 @@ export function SettingsModal({
             </h2>
             <div className="k-note" style={{ marginTop: 3 }}>
               OFPX v{updater?.currentVersion || '1.0.0'} ·{' '}
-              {tr(lang, 'Design-System identisch zu BriefingX v2', 'Design system matched to BriefingX v2')}
+              {tr(lang, 'Interaktiver SimBrief OFP-Decoder & Enroute Companion', 'Interactive SimBrief OFP Decoder & Enroute Companion')}
             </div>
           </div>
           <button type="button" className="topbar-icon-btn" onClick={onClose} aria-label="Close">

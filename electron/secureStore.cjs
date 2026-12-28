@@ -1,4 +1,4 @@
-// OS-Level Encrypted Credential Store for BriefingX
+// OS-Level Encrypted Credential Store for OFPX
 // Uses Electron safeStorage (Windows DPAPI / macOS Keychain / Linux Secret Service)
 // Plaintext API keys are NEVER written to localStorage and stay inside the Electron main process.
 

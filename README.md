@@ -5,8 +5,7 @@
 <h1 align="center">OFPX</h1>
 
 <p align="center">
-  <strong>Interactive SimBrief OFP Decoder &amp; Enroute Companion for MSFS 2024 &amp; X-Plane</strong><br />
-  Sister app to <a href="https://github.com/ritiiqmsfs/BriefingX">BriefingX</a> — built in the exact same aerospace EFB design system.
+  <strong>Interactive SimBrief OFP Decoder &amp; Enroute Companion for MSFS 2024 &amp; X-Plane</strong>
 </p>
 
 ---

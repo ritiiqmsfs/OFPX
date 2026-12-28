@@ -249,7 +249,7 @@ export default function App() {
 
   return (
     <div className="bx-shell">
-      {/* 2-Row Aerospace EFB Header (Exact BriefingX v2.0.1 Structure) */}
+      {/* 2-Row Aerospace EFB Header */}
       <header className="bx-header-shell">
         <div className="bx-topbar">
           {/* Left: Brand Icon + Flight Selector + Decode/Flight Mode Toggle */}

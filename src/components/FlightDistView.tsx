@@ -30,7 +30,7 @@ export function FlightDistView({ ofp, lang, mode }: FlightDistViewProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Hero Dispatch Header (Exact BriefingX v2 Architectural Band) */}
+      {/* Hero Dispatch Header */}
       <section className="hero-band">
         <div className="hero-band-top">
           <div

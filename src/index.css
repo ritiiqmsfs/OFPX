@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OFPX v1.0.0 — Sharp Aerospace Desktop UI (Sister App to BriefingX v2.0.1)
+   OFPX v1.0.0 — Sharp Aerospace Desktop UI
    Unified Typography: Inter (UI) + JetBrains Mono (Cockpit / Raw Data only)
    ========================================================================== */
 
@@ -124,7 +124,7 @@ textarea {
 }
 
 /* ==========================================================================
-   Desktop Shell: 2-Row Aerospace EFB Header + Full-Width Canvas (BriefingX v2)
+   Desktop Shell: 2-Row Aerospace EFB Header + Full-Width Canvas
    ========================================================================== */
 .bx-shell {
   display: flex;
@@ -1384,7 +1384,7 @@ textarea {
 }
 
 /* ==========================================================================
-   Multi-Resolution Responsive Scaling (Exact BriefingX v2.0.1 Parity)
+   Multi-Resolution Responsive Scaling
    ========================================================================== */
 @media (min-width: 1800px) {
   :root {

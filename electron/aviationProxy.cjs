@@ -1,7 +1,7 @@
-// Hardened Node.js backend service for BriefingX
+// Hardened Node.js backend service for OFPX
 // Enforces strict HTTPS host allowlist, response size caps, input validation, and secret redaction.
 
-const USER_AGENT = 'BriefingX-EFB/1.0 (MSFS2024 & X-Plane Briefing Suite)';
+const USER_AGENT = 'OFPX-EFB/1.0 (MSFS2024 & X-Plane OFP Decoder)';
 const MAX_JSON_BYTES = 12 * 1024 * 1024; // 12 MB cap (covers full IVAO Whazzup & large SimBrief OFPs)
 const MAX_TEXT_BYTES = 512 * 1024; // 512 KB cap for METAR text responses
 
